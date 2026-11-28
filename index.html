@@ -1,0 +1,651 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>داشبورد موجودی اقلام</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap">
+<style>
+/* Layout: frosted glass panels floating over a soft green/blue aurora. Header actions, status strip, item cards, then entry form + history, then settings. */
+:root{
+  --bg:#eef6f4; --bg2:#e7f0fb;
+  --ink:#0f2a33; --muted:#566f7a; --faint:#8aa0a8;
+  --glass:rgba(255,255,255,.58); --glass-strong:rgba(255,255,255,.8); --glass-line:rgba(255,255,255,.9); --line:rgba(15,42,51,.1);
+  --green:#0f9a6c; --blue:#2a6fd6; --on-accent:#ffffff;
+  --ok:#0f9a6c; --warn:#b97506; --crit:#c93a53;
+  --ok-bg:rgba(15,154,108,.13); --warn-bg:rgba(217,138,11,.16); --crit-bg:rgba(201,58,83,.13);
+  --blob-a:rgba(52,211,153,.5); --blob-b:rgba(96,165,250,.5); --blob-c:rgba(255,255,255,.95);
+  --scrim:rgba(14,40,52,.35);
+  --sh:0 1px 0 rgba(255,255,255,.95) inset, 0 14px 40px -16px rgba(15,154,108,.34), 0 8px 28px -14px rgba(42,111,214,.3), 0 2px 8px rgba(255,255,255,.7);
+  --font:'Vazirmatn',Tahoma,system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#071a1f; --bg2:#0a1a2d;
+    --ink:#e7f4f2; --muted:#9db6be; --faint:#6f8a93;
+    --glass:rgba(255,255,255,.07); --glass-strong:rgba(255,255,255,.13); --glass-line:rgba(255,255,255,.15); --line:rgba(255,255,255,.12);
+    --green:#34d399; --blue:#60a5fa; --on-accent:#04201a;
+    --ok:#34d399; --warn:#fbbf24; --crit:#fb7185;
+    --ok-bg:rgba(52,211,153,.16); --warn-bg:rgba(251,191,36,.16); --crit-bg:rgba(251,113,133,.16);
+    --blob-a:rgba(16,185,129,.32); --blob-b:rgba(59,130,246,.34); --blob-c:rgba(255,255,255,.06);
+    --scrim:rgba(0,8,14,.55);
+    --sh:0 1px 0 rgba(255,255,255,.14) inset, 0 14px 40px -16px rgba(52,211,153,.3), 0 8px 28px -14px rgba(96,165,250,.34), 0 0 0 1px rgba(255,255,255,.03);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#071a1f; --bg2:#0a1a2d;
+  --ink:#e7f4f2; --muted:#9db6be; --faint:#6f8a93;
+  --glass:rgba(255,255,255,.07); --glass-strong:rgba(255,255,255,.13); --glass-line:rgba(255,255,255,.15); --line:rgba(255,255,255,.12);
+  --green:#34d399; --blue:#60a5fa; --on-accent:#04201a;
+  --ok:#34d399; --warn:#fbbf24; --crit:#fb7185;
+  --ok-bg:rgba(52,211,153,.16); --warn-bg:rgba(251,191,36,.16); --crit-bg:rgba(251,113,133,.16);
+  --blob-a:rgba(16,185,129,.32); --blob-b:rgba(59,130,246,.34); --blob-c:rgba(255,255,255,.06);
+  --scrim:rgba(0,8,14,.55);
+  --sh:0 1px 0 rgba(255,255,255,.14) inset, 0 14px 40px -16px rgba(52,211,153,.3), 0 8px 28px -14px rgba(96,165,250,.34), 0 0 0 1px rgba(255,255,255,.03);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.7;font-variant-numeric:tabular-nums}
+.aurora{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+   radial-gradient(42vmax 42vmax at 88% 6%,var(--blob-b),transparent 62%),
+   radial-gradient(46vmax 46vmax at 8% 22%,var(--blob-a),transparent 62%),
+   radial-gradient(38vmax 38vmax at 62% 98%,var(--blob-c),transparent 62%),
+   radial-gradient(30vmax 30vmax at 30% 80%,var(--blob-b),transparent 65%),
+   linear-gradient(160deg,var(--bg),var(--bg2));}
+.page{position:relative;z-index:1;max-width:1180px;margin-inline:auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:20px 48px;display:flex;flex-direction:column;gap:18px}
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);
+  border:1px solid var(--glass-line);border-radius:22px;box-shadow:var(--sh)}
+h1,h2,h3{margin:0;text-wrap:balance}
+h1{font-size:1.5rem;font-weight:700;letter-spacing:-.01em}
+h2{font-size:1.1rem;font-weight:600}
+h3{font-size:1.05rem;font-weight:600}
+p{margin:0}
+.muted{color:var(--muted)}
+.top{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;justify-content:space-between;padding:18px 22px}
+.brand{min-width:0;display:flex;flex-direction:column;gap:2px}
+.brand p{font-size:.85rem;color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.btn{font:inherit;font-size:.9rem;font-weight:500;color:var(--ink);background:var(--glass-strong);border:1px solid var(--glass-line);
+  border-radius:999px;padding:.5rem 1.05rem;min-height:40px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:.45rem;
+  box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 6px 18px -10px rgba(42,111,214,.4);transition:transform .15s,box-shadow .15s,opacity .15s}
+.btn:hover:not(:disabled){transform:translateY(-1px)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.seg input:focus-visible+label{outline:2px solid var(--blue);outline-offset:2px}
+.btn.primary{background:linear-gradient(135deg,var(--green),var(--blue));color:var(--on-accent);border-color:transparent;font-weight:600;
+  box-shadow:0 10px 24px -10px rgba(42,111,214,.7),0 6px 16px -8px rgba(15,154,108,.6)}
+.btn.small{min-height:34px;padding:.3rem .85rem;font-size:.82rem}
+.btn.danger{color:var(--crit)}
+.badge{background:var(--on-accent);color:var(--blue);border-radius:999px;font-size:.75rem;min-width:1.5rem;padding:0 .4rem;text-align:center;font-weight:700}
+.banner{padding:12px 18px;border-radius:16px;border:1px solid var(--glass-line);font-size:.9rem;display:flex;gap:10px;align-items:flex-start}
+.banner.info{background:var(--blue-soft,rgba(42,111,214,.12))}
+.banner.ok{background:var(--ok-bg)}
+.banner.err{background:var(--crit-bg)}
+.pendbox{padding:16px 20px;display:flex;flex-direction:column;gap:10px}
+.pendbox ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.pendbox li{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:.9rem}
+.pendbox li span{min-width:0}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.chip{padding:14px 18px;display:flex;flex-direction:column;gap:2px}
+.chip b{font-size:1.7rem;font-weight:700;line-height:1.2}
+.chip span{font-size:.82rem;color:var(--muted)}
+.chip.crit b{color:var(--crit)} .chip.warn b{color:var(--warn)} .chip.ok b{color:var(--ok)}
+.head-row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.filters button{font:inherit;font-size:.82rem;padding:.25rem .85rem;border-radius:999px;border:1px solid var(--glass-line);background:var(--glass);color:var(--muted);cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--glass-strong);color:var(--ink);font-weight:600;box-shadow:0 6px 16px -10px rgba(15,154,108,.7)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.card{padding:18px 20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.c-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.c-head>div{min-width:0}
+.code{font-size:.78rem;color:var(--muted)}
+.pill{font-size:.76rem;font-weight:600;padding:.12rem .7rem;border-radius:999px;white-space:nowrap}
+.pill.ok{background:var(--ok-bg);color:var(--ok)} .pill.warn{background:var(--warn-bg);color:var(--warn)} .pill.crit{background:var(--crit-bg);color:var(--crit)}
+.pill.in{background:var(--ok-bg);color:var(--ok)} .pill.out{background:rgba(42,111,214,.14);color:var(--blue)}
+.pill.pend{background:rgba(42,111,214,.14);color:var(--blue)}
+.stockrow{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.bignum{font-size:2rem;font-weight:700;line-height:1.1}
+.bignum small{font-size:.85rem;font-weight:400;color:var(--muted);margin-inline-start:.3rem}
+.cover{font-size:.82rem;color:var(--muted)}
+.meter{position:relative;height:10px;border-radius:999px;background:var(--line);margin-block:6px 18px}
+.meter i{position:absolute;inset-block:0;inset-inline-start:0;border-radius:999px}
+.meter.ok i{background:linear-gradient(90deg,var(--green),var(--blue))}
+.meter.warn i{background:var(--warn)} .meter.crit i{background:var(--crit)}
+.meter u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.55;text-decoration:none}
+.meter u span{position:absolute;top:100%;margin-top:2px;font-size:.66rem;color:var(--muted);white-space:nowrap;transform:translateX(50%);right:50%}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin:0}
+.metrics div{display:flex;flex-direction:column}
+.metrics dt{font-size:.74rem;color:var(--muted)}
+.metrics dd{margin:0;font-weight:600;font-size:.95rem}
+.metrics .sugg{grid-column:1/-1;background:var(--glass-strong);border:1px solid var(--line);border-radius:14px;padding:8px 12px;flex-direction:row;justify-content:space-between;align-items:center}
+.spark{width:100%;height:38px;display:block}
+.spark rect{fill:var(--blue);opacity:.75}
+.spark line{stroke:var(--line);stroke-width:1}
+.spark-cap{font-size:.72rem;color:var(--faint);display:flex;justify-content:space-between}
+.c-foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.panel{padding:20px 22px;display:flex;flex-direction:column;gap:14px;min-width:0}
+fieldset{border:0;margin:0;padding:0;min-width:0;display:flex;flex-direction:column;gap:14px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label,.field .lbl{font-size:.8rem;color:var(--muted)}
+input,select{font:inherit;color:var(--ink);background:var(--glass-strong);border:1px solid var(--line);border-radius:12px;padding:.55rem .75rem;min-height:42px;width:100%;min-width:0}
+input[readonly]{opacity:.65}
+.seg{position:relative;display:inline-grid;grid-auto-flow:column;background:var(--glass-strong);border:1px solid var(--line);border-radius:999px;padding:3px;width:fit-content}
+.seg input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.seg label{padding:.35rem 1.2rem;border-radius:999px;cursor:pointer;text-align:center;font-size:.9rem;color:var(--ink)}
+.seg input:checked+label{background:linear-gradient(135deg,var(--green),var(--blue));color:var(--on-accent);font-weight:600}
+.hint{font-size:.8rem;color:var(--muted)}
+.hint.bad{color:var(--crit)}
+.hist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.hist li{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:.88rem}
+.hist li:first-child{border-top:0}
+.hist .d{color:var(--muted);font-size:.78rem;direction:ltr;text-align:right}
+.hist .n{min-width:0;overflow-wrap:anywhere}
+.hist .note{grid-column:2/-1;font-size:.78rem;color:var(--muted);overflow-wrap:anywhere}
+.formula{font-size:.8rem;color:var(--muted);display:grid;gap:4px;padding:12px 14px;border-radius:14px;background:var(--glass);border:1px solid var(--line)}
+.empty{padding:26px;text-align:center;color:var(--muted);grid-column:1/-1}
+.empty b{display:block;color:var(--ink);margin-bottom:4px}
+.overlay{position:fixed;inset:0;z-index:50;background:var(--scrim);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:grid;place-items:center;
+  padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));overflow:auto}
+.dialog{width:min(520px,100%);padding:22px;display:flex;flex-direction:column;gap:16px;background:var(--glass-strong)}
+.dialog .row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.num{direction:ltr;unicode-bidi:plaintext}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}}
+</style>
+
+<div class="aurora" aria-hidden="true"></div>
+<div id="app" class="page" dir="rtl" lang="fa">
+
+  <header class="top glass">
+    <div class="brand">
+      <h1>مدیریت موجودی اقلام</h1>
+      <p id="syncline">در حال اتصال به Google Sheets…</p>
+    </div>
+    <div class="actions">
+      <button id="btn-pull" class="btn" type="button" disabled>بازخوانی از درایو</button>
+      <button id="btn-push" class="btn primary" type="button" disabled>ذخیره در درایو <span id="pendcount" class="badge" hidden></span></button>
+      <a class="btn" id="lnk" href="https://docs.google.com/spreadsheets/d/1Xyv14gFgbZDkAVXS4SttKaT6qveckoQ2VtUhgqsipQA/edit" target="_blank" rel="noopener">باز کردن شیت</a>
+    </div>
+  </header>
+
+  <div id="banner" class="banner" role="status" hidden></div>
+  <section id="pending" class="pendbox glass" hidden></section>
+
+  <section id="summary" class="summary" aria-label="خلاصه وضعیت"></section>
+
+  <div class="head-row">
+    <h2>اقلام</h2>
+    <div class="filters" id="filters"></div>
+    <button id="btn-additem" class="btn small" type="button" disabled>+ کالای جدید</button>
+  </div>
+  <section id="cards" class="cards" aria-live="polite"></section>
+
+  <div class="two">
+    <section class="panel glass" id="txform-panel">
+      <h2>ثبت ورود یا خروج</h2>
+      <form id="txform" autocomplete="off">
+        <fieldset id="fs-tx" disabled>
+          <div class="fgrid">
+            <div class="field"><label for="tx-date">تاریخ</label><input id="tx-date" type="date" required></div>
+            <div class="field"><label for="tx-code">کالا</label><select id="tx-code" required></select></div>
+          </div>
+          <div class="field"><span class="lbl">نوع تراکنش</span>
+            <div class="seg" role="radiogroup" aria-label="نوع تراکنش">
+              <input type="radio" name="tx-type" id="tx-in" value="in" checked><label for="tx-in" id="lbl-in">ورود</label>
+              <input type="radio" name="tx-type" id="tx-out" value="out"><label for="tx-out" id="lbl-out">خروج</label>
+            </div>
+          </div>
+          <div class="fgrid">
+            <div class="field"><label for="tx-qty">مقدار</label><input id="tx-qty" type="text" inputmode="decimal" class="num" required></div>
+            <div class="field"><label for="tx-note">توضیحات</label><input id="tx-note" type="text" maxlength="120"></div>
+          </div>
+          <p id="tx-hint" class="hint"></p>
+          <div><button class="btn primary" type="submit">افزودن به فهرست تغییرات</button></div>
+        </fieldset>
+      </form>
+    </section>
+
+    <section class="panel glass" id="hist-panel">
+      <h2>آخرین تراکنش‌ها</h2>
+      <ul id="hist" class="hist"></ul>
+    </section>
+  </div>
+
+  <section class="panel glass" id="settings-panel">
+    <h2>تنظیمات محاسبه</h2>
+    <form id="setform" autocomplete="off">
+      <fieldset id="fs-set" disabled>
+        <div class="fgrid">
+          <div class="field"><label for="s-window">بازه محاسبه مصرف روزانه (روز)</label><input id="s-window" type="text" inputmode="numeric" class="num"></div>
+          <div class="field"><label for="s-horizon">افق پیش‌بینی نیاز (روز)</label><input id="s-horizon" type="text" inputmode="numeric" class="num"></div>
+        </div>
+        <div><button class="btn" type="submit">ثبت تغییر تنظیمات</button></div>
+      </fieldset>
+    </form>
+    <div class="formula" aria-label="فرمول‌های شیت">
+      <span>موجودی فعلی = موجودی اولیه + جمع ورودی − جمع خروجی</span>
+      <span>مصرف روزانه = خروجی‌های بازه اخیر ÷ تعداد روزهای بازه</span>
+      <span>نقطه سفارش = مصرف روزانه × زمان تأمین + حداقل موجودی</span>
+      <span>مقدار پیشنهادی سفارش = نیاز پیش‌بینی‌شده + حداقل موجودی − موجودی فعلی (گردشده به بالا)</span>
+      <span>وضعیت: «بحرانی» اگر موجودی ≤ حداقل، «زمان سفارش» اگر موجودی ≤ نقطه سفارش، وگرنه «کافی»</span>
+    </div>
+  </section>
+</div>
+
+<div id="overlay" class="overlay" hidden>
+  <form id="itemform" class="dialog glass" role="dialog" aria-modal="true" aria-labelledby="item-title" autocomplete="off">
+    <h2 id="item-title">کالای جدید</h2>
+    <div class="fgrid">
+      <div class="field"><label for="f-code">کد کالا</label><input id="f-code" type="text" class="num" maxlength="20" required></div>
+      <div class="field"><label for="f-name">نام کالا</label><input id="f-name" type="text" maxlength="60" required></div>
+      <div class="field"><label for="f-unit">واحد</label><input id="f-unit" type="text" maxlength="20" required></div>
+      <div class="field"><label for="f-init">موجودی اولیه</label><input id="f-init" type="text" inputmode="decimal" class="num" required></div>
+      <div class="field"><label for="f-min">حداقل موجودی</label><input id="f-min" type="text" inputmode="decimal" class="num" required></div>
+      <div class="field"><label for="f-lead">زمان تأمین (روز)</label><input id="f-lead" type="text" inputmode="decimal" class="num" required></div>
+    </div>
+    <p id="item-err" class="hint bad" hidden></p>
+    <div class="row">
+      <button type="button" class="btn" id="item-cancel">انصراف</button>
+      <button type="submit" class="btn primary">افزودن به فهرست تغییرات</button>
+    </div>
+  </form>
+</div>
+
+<script>
+(function(){
+'use strict';
+var SHEET_ID='1Xyv14gFgbZDkAVXS4SttKaT6qveckoQ2VtUhgqsipQA';
+var SRV='Google Sheets';
+var T_ITEMS='اقلام', T_TX='تراکنش', T_SET='تنظیمات';
+var MAX_ITEM_ROW=60, MAX_TX_ROW=2000;
+var KEY='inv-dashboard-ops-v1';
+var AMBIG={server_unavailable:1,upstream_error:1,cancelled:1,unknown:1};
+
+var mcp=null, base=null, ops=[], loadState='loading', syncing=false, lastSync=null, filter='all', editing=null, view=null;
+
+function $(s){return document.querySelector(s);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function uid(){return Math.random().toString(36).slice(2,9);}
+function toLatin(s){return String(s).replace(/[۰-۹]/g,function(c){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c);}).replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c);}).replace(/٫/g,'.').replace(/٬|،/g,'');}
+function num(s){var t=toLatin(s).trim();if(t==='')return NaN;var n=Number(t);return isFinite(n)?n:NaN;}
+function nf(n,d){return Number(n).toLocaleString('fa-IR',{minimumFractionDigits:d||0,maximumFractionDigits:d||0});}
+function serial(s){var m=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(s).trim());if(!m)return NaN;return Date.UTC(+m[1],+m[2]-1,+m[3])/864e5+25569;}
+function fromSerial(n){var d=new Date((n-25569)*864e5);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');}
+function localToday(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function sanit(s){s=String(s==null?'':s);return /^[=+\-@]/.test(s)?' '+s:s;}
+function scrollTo(el){try{el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});}catch(e){}}
+
+/* ---------- local queue (per viewer convenience) ---------- */
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(ops));}catch(e){}}
+function restore(){try{var r=localStorage.getItem(KEY);if(r){var a=JSON.parse(r);if(Array.isArray(a))ops=a;}}catch(e){}}
+function drop(ids){ops=ops.filter(function(o){return ids.indexOf(o.id)<0;});persist();}
+
+/* ---------- the sheet's formulas, ported ---------- */
+function derive(){
+  var items=base.items.map(function(i){return Object.assign({},i,{pending:null});});
+  var tx=base.tx.map(function(t){return Object.assign({},t,{pending:false});});
+  var st=Object.assign({},base.settings);
+  ops.forEach(function(op){
+    if(op.k==='tx'){tx.push({date:op.date,code:op.code,type:op.type,qty:op.qty,note:op.note,pending:true,opId:op.id});}
+    else if(op.k==='item'){
+      if(op.mode==='add'){items.push(Object.assign({},op.data,{pending:'add',opId:op.id}));}
+      else{var it=items.find(function(x){return x.code===op.data.code;});if(it)Object.assign(it,op.data,{pending:'edit',opId:op.id});}
+    } else if(op.k==='set'){st.window=op.window;st.horizon=op.horizon;st.pendingSet=true;}
+  });
+  var today=serial(st.today);var cutoff=today-st.window;
+  var W=Math.max(1,Math.min(st.window,60));
+  items.forEach(function(it){
+    var G=0,H=0,out=0,days=new Array(W).fill(0);
+    tx.forEach(function(t){
+      if(t.code!==it.code)return;
+      if(t.type===st.inLabel)G+=t.qty;
+      else if(t.type===st.outLabel){
+        H+=t.qty;var s=serial(t.date);
+        if(s>cutoff)out+=t.qty;
+        var k=today-s;if(k>=0&&k<W)days[W-1-k]+=t.qty;
+      }
+    });
+    it.G=G;it.H=H;it.I=it.init+G-H;
+    it.J=out/st.window;
+    it.K=it.J===0?null:it.I/it.J;
+    it.L=it.J*it.lead+it.min;
+    it.M=it.J*st.horizon;
+    it.N=Math.max(0,Math.ceil(+(it.M+it.min-it.I).toFixed(9)));
+    it.O=it.I<=it.min?'crit':(it.I<=it.L?'warn':'ok');
+    it.days=days;
+  });
+  return {items:items,tx:tx,st:st};
+}
+
+/* ---------- reading and writing the sheet ---------- */
+function explain(e){
+  var c=e&&e.code;
+  if(e&&e.custom)return e.message;
+  if(c==='needs_reauth')return 'اتصال Google Sheets منقضی شده است. در تنظیمات Claude بخش Connectors دوباره وصلش کنید.';
+  if(c==='server_not_connected'||c==='server_not_found'||c==='selection_required')return 'Google Sheets به حساب شما وصل نیست. آن را در تنظیمات Claude بخش Connectors اضافه کنید.';
+  if(c==='approval_required'||c==='not_in_manifest'||c==='consent_required'||c==='not_granted')return 'اجازهٔ دسترسی به Google Sheets داده نشد. دوباره تلاش کنید و در پنجرهٔ تأیید گزینهٔ مجاز را بزنید.';
+  if(c==='blocked_by_policy')return 'سازمان شما دسترسی به این ابزار را مسدود کرده است.';
+  if(c==='tool_error')return 'گوگل شیت درخواست را نپذیرفت'+(e.message?': '+String(e.message).slice(0,160):'.');
+  if(c==='server_unavailable'||c==='upstream_error')return 'پاسخی از Google Sheets نرسید. بعد از چند ثانیه دوباره امتحان کنید.';
+  return 'خطای نامشخص در ارتباط با Google Sheets.';
+}
+function fail(msg){var e=new Error(msg);e.custom=true;return e;}
+function banner(kind,text){var b=$('#banner');if(!kind){b.hidden=true;b.textContent='';return;}b.className='banner '+kind;b.textContent=text;b.hidden=false;}
+
+async function rd(range){
+  var res=await mcp.callTool(SRV,'get_values',{spreadsheetId:SHEET_ID,range:range},{cache:false});
+  var p=res&&res.payload;
+  return (p&&Array.isArray(p.values))?p.values:[];
+}
+async function wr(opList,range,values){
+  try{await mcp.callTool(SRV,'update_values',{spreadsheetId:SHEET_ID,range:range,values:values},{cache:false});}
+  catch(e){if(AMBIG[(e&&e.code)||'unknown'])opList.forEach(function(o){o.maybe=true;});persist();throw e;}
+}
+function cell(r,i){return (r&&r[i]!=null)?String(r[i]):'';}
+
+async function pull(strict){
+  if(!mcp)return;
+  try{
+    var res=await Promise.all([rd("'"+T_ITEMS+"'!A2:F"+MAX_ITEM_ROW),rd("'"+T_TX+"'!A2:E"+MAX_TX_ROW),rd("'"+T_SET+"'!B3:B7")]);
+    var items=[];res[0].forEach(function(r,i){
+      var code=cell(r,0).trim();if(!code)return;
+      items.push({row:i+2,code:code,name:cell(r,1),unit:cell(r,2),init:num(cell(r,3))||0,min:num(cell(r,4))||0,lead:num(cell(r,5))||0});
+    });
+    var tx=[];res[1].forEach(function(r,i){
+      var date=cell(r,0).trim(),code=cell(r,1).trim();if(!date&&!code)return;
+      tx.push({row:i+2,date:date,code:code,type:cell(r,2).trim(),qty:num(cell(r,3))||0,note:cell(r,4)});
+    });
+    var s=res[2];var g=function(i){return cell(s[i],0).trim();};
+    var win=num(g(0)),hor=num(g(1));
+    base={items:items,tx:tx,settings:{window:win>0?win:30,horizon:hor>0?hor:30,today:serial(g(2))>0?g(2):localToday(),inLabel:g(3)||'ورود',outLabel:g(4)||'خروج'}};
+    loadState='ready';lastSync=Date.now();
+    if(!strict)banner(null);
+    render();
+  }catch(e){
+    if(strict)throw e;
+    if(!base)loadState='error';
+    banner('err',explain(e));render();
+  }
+}
+
+function sameTx(o,t){return o.date===t.date&&o.code===t.code&&o.type===t.type&&o.qty===t.qty&&String(o.note||'').trim()===String(t.note||'').trim();}
+function reconcile(){
+  ops.filter(function(o){return o.maybe&&o.k==='item'&&o.mode==='add'&&base.items.some(function(i){return i.code===o.data.code;});}).forEach(function(o){drop([o.id]);});
+  var batches=[];ops.forEach(function(o){if(o.k==='tx'&&o.maybe&&batches.indexOf(o.batch)<0)batches.push(o.batch);});
+  batches.forEach(function(b){
+    var group=ops.filter(function(o){return o.k==='tx'&&o.batch===b;});
+    var tail=base.tx.slice(-group.length);
+    if(tail.length===group.length&&group.every(function(o,i){return sameTx(o,tail[i]);}))drop(group.map(function(o){return o.id;}));
+  });
+  ops.forEach(function(o){o.maybe=false;o.batch=null;});
+  persist();
+}
+
+async function push(){
+  if(syncing||!ops.length||!mcp)return;
+  syncing=true;banner(null);render();
+  try{
+    if(ops.some(function(o){return o.maybe;})){await pull(true);reconcile();}
+    var so=ops.find(function(o){return o.k==='set';});
+    if(so){await wr([so],"'"+T_SET+"'!B3:B4",[[so.window],[so.horizon]]);drop([so.id]);}
+
+    var itemOps=ops.filter(function(o){return o.k==='item';});
+    if(itemOps.length){
+      var col=await rd("'"+T_ITEMS+"'!A2:A"+MAX_ITEM_ROW);
+      var rows={},occ={};
+      col.forEach(function(r,i){var c=cell(r,0).trim();if(c){rows[c]=i+2;occ[i+2]=1;}});
+      var nextRow=function(){for(var r=2;r<=MAX_ITEM_ROW;r++){if(!occ[r])return r;}return 0;};
+      for(var a=0;a<itemOps.length;a++){
+        var op=itemOps[a],d=op.data,r;
+        if(op.mode==='add'){
+          if(rows[d.code])throw fail('کد '+d.code+' از قبل در شیت هست. یک بار بازخوانی کنید.');
+          r=nextRow();if(!r)throw fail('ردیف‌های آماده در برگهٔ اقلام (تا ردیف '+MAX_ITEM_ROW+') پر شده است.');
+          rows[d.code]=r;occ[r]=1;
+        }else{
+          r=rows[d.code];if(!r)throw fail('کالای '+d.code+' در شیت پیدا نشد. یک بار بازخوانی کنید.');
+        }
+        await wr([op],"'"+T_ITEMS+"'!A"+r+":F"+r,[[d.code,sanit(d.name),sanit(d.unit),d.init,d.min,d.lead]]);
+        drop([op.id]);
+      }
+    }
+
+    var txOps=ops.filter(function(o){return o.k==='tx';});
+    if(txOps.length){
+      var tcol=await rd("'"+T_TX+"'!A2:E"+MAX_TX_ROW);
+      var n=tcol.length+2;
+      if(n+txOps.length-1>MAX_TX_ROW)throw fail('برگهٔ تراکنش به سقف '+MAX_TX_ROW+' ردیف رسیده است.');
+      var batch=uid();txOps.forEach(function(o){o.batch=batch;});persist();
+      var vals=txOps.map(function(o){return [serial(o.date),o.code,o.type,o.qty,sanit(o.note)];});
+      await wr(txOps,"'"+T_TX+"'!A"+n+":E"+(n+txOps.length-1),vals);
+      drop(txOps.map(function(o){return o.id;}));
+    }
+    await pull(true);
+    banner('ok','تغییرات در فایل درایو ذخیره شد.');
+  }catch(e){
+    persist();
+    var msg=explain(e);
+    if(ops.some(function(o){return o.maybe;}))msg+=' ممکن است بخشی از تغییرات ثبت شده باشد؛ هنگام ذخیرهٔ بعدی ابتدا شیت بازخوانی و از ثبت تکراری جلوگیری می‌شود.';
+    banner('err',msg);
+  }finally{syncing=false;render();}
+}
+
+/* ---------- rendering ---------- */
+var LABEL={crit:'بحرانی',warn:'زمان سفارش',ok:'کافی'};
+function itemName(code){var it=view&&view.items.find(function(x){return x.code===code;});return it?it.name:code;}
+function itemUnit(code){var it=view&&view.items.find(function(x){return x.code===code;});return it?it.unit:'';}
+
+function describeOp(o){
+  if(o.k==='tx')return (o.type)+' '+nf(o.qty,2).replace(/٫00$/,'')+' '+itemUnit(o.code)+' '+itemName(o.code);
+  if(o.k==='item')return (o.mode==='add'?'کالای جدید: ':'ویرایش کالا: ')+o.data.name+' ('+o.data.code+')';
+  return 'تنظیمات: بازهٔ مصرف '+nf(o.window)+' روز، افق پیش‌بینی '+nf(o.horizon)+' روز';
+}
+
+function meterHtml(it){
+  var max=Math.max(it.I,it.L*1.4,it.min*2,1)*1.05;
+  var pct=function(v){return Math.max(0,Math.min(100,v/max*100));};
+  return '<div class="meter '+it.O+'" role="img" aria-label="موجودی نسبت به حداقل و نقطه سفارش"><i style="width:'+pct(it.I).toFixed(1)+'%"></i>'+
+    '<u style="inset-inline-start:'+pct(it.min).toFixed(1)+'%"><span>حداقل</span></u>'+
+    '<u style="inset-inline-start:'+pct(it.L).toFixed(1)+'%"><span>سفارش</span></u></div>';
+}
+function sparkHtml(it){
+  var W=it.days.length,peak=Math.max.apply(null,it.days.concat([0]));
+  var bw=120/W,rects='';
+  if(peak>0){it.days.forEach(function(v,i){if(v<=0)return;var h=Math.max(1.5,v/peak*28);rects+='<rect x="'+(i*bw+bw*.15).toFixed(2)+'" y="'+(32-h).toFixed(2)+'" width="'+(bw*.7).toFixed(2)+'" height="'+h.toFixed(2)+'" rx="1"></rect>';});}
+  return '<svg class="spark" viewBox="0 0 120 34" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="33" x2="120" y2="33"></line>'+rects+'</svg>'+
+    '<div class="spark-cap"><span>خروجی روزانه، '+nf(W)+' روز اخیر</span><span>'+(peak>0?'بیشینه '+nf(peak,1).replace(/٫0$/,''):'بدون خروجی')+'</span></div>';
+}
+function cardHtml(it){
+  var cover=it.K==null?'بدون مصرف ثبت‌شده':'پوشش موجودی '+nf(it.K,1)+' روز';
+  var pend=it.pending?'<span class="pill pend">ذخیره‌نشده</span>':'';
+  return '<article class="card glass" data-code="'+esc(it.code)+'">'+
+    '<div class="c-head"><div><h3>'+esc(it.name)+'</h3><span class="code num">'+esc(it.code)+'</span> <span class="code">· '+esc(it.unit)+'</span></div>'+
+    '<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">'+pend+'<span class="pill '+it.O+'">'+LABEL[it.O]+'</span></div></div>'+
+    '<div class="stockrow"><div class="bignum">'+nf(it.I,1).replace(/٫0$/,'')+'<small>'+esc(it.unit)+'</small></div><div class="cover">'+cover+'</div></div>'+
+    meterHtml(it)+
+    '<dl class="metrics">'+
+      '<div><dt>مصرف روزانه</dt><dd>'+nf(it.J,1)+'</dd></div>'+
+      '<div><dt>نقطه سفارش</dt><dd>'+nf(it.L,1)+'</dd></div>'+
+      '<div><dt>حداقل موجودی</dt><dd>'+nf(it.min)+'</dd></div>'+
+      '<div><dt>زمان تأمین</dt><dd>'+nf(it.lead)+' روز</dd></div>'+
+      '<div class="sugg"><dt>مقدار پیشنهادی سفارش</dt><dd>'+nf(it.N)+' '+esc(it.unit)+'</dd></div>'+
+    '</dl>'+
+    sparkHtml(it)+
+    '<div class="c-foot"><button class="btn small" type="button" data-act="in">+ ورود</button><button class="btn small" type="button" data-act="out">− خروج</button><button class="btn small" type="button" data-act="edit">ویرایش</button></div>'+
+  '</article>';
+}
+
+function render(){
+  var pb=$('#btn-push'),pl=$('#btn-pull'),pc=$('#pendcount');
+  var ready=!!(mcp&&base);
+  pl.disabled=!mcp||syncing;
+  pb.disabled=!mcp||syncing||!ops.length;
+  pb.firstChild.nodeValue=syncing?'در حال ذخیره… ':'ذخیره در درایو ';
+  pc.hidden=!ops.length;pc.textContent=nf(ops.length);
+  $('#fs-tx').disabled=!ready;$('#fs-set').disabled=!ready;$('#btn-additem').disabled=!ready;
+
+  var sl=$('#syncline');
+  if(loadState==='nomcp'){sl.textContent='اتصال به Google Sheets در این نمایش در دسترس نیست.';}
+  else if(loadState==='loading'&&!base){sl.textContent='در حال خواندن از Google Sheets…';}
+  else if(loadState==='error'&&!base){sl.textContent='خواندن از درایو انجام نشد.';}
+  else if(base){
+    var t=lastSync?new Date(lastSync).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'}):'';
+    sl.textContent='آخرین همگام‌سازی '+t+' · '+(ops.length?nf(ops.length)+' تغییر ذخیره‌نشده':'همه‌چیز در درایو ذخیره است');
+  }
+
+  if(!base){
+    view=null;
+    $('#summary').innerHTML='';$('#filters').innerHTML='';$('#hist').innerHTML='';$('#pending').hidden=true;
+    var msg=loadState==='nomcp'
+      ?'<b>این داشبورد به Google Sheets نیاز دارد</b>آن را از داخل برنامه یا وب Claude باز کنید و Google Sheets را در بخش Connectors متصل کنید.'
+      :loadState==='error'?'<b>خواندن اطلاعات انجام نشد</b>پس از رفع مشکل، دکمهٔ «بازخوانی از درایو» را بزنید.'
+      :'<b>در حال خواندن اقلام و تراکنش‌ها</b>اولین بار ممکن است Claude برای دسترسی به Google Sheets اجازه بگیرد.';
+    $('#cards').innerHTML='<div class="empty glass">'+msg+'</div>';
+    return;
+  }
+
+  view=derive();
+  var items=view.items;
+  var cnt={crit:0,warn:0,ok:0};items.forEach(function(i){cnt[i.O]++;});
+
+  $('#summary').innerHTML=
+    '<div class="chip glass"><b>'+nf(items.length)+'</b><span>کل اقلام</span></div>'+
+    '<div class="chip glass crit"><b>'+nf(cnt.crit)+'</b><span>بحرانی</span></div>'+
+    '<div class="chip glass warn"><b>'+nf(cnt.warn)+'</b><span>زمان سفارش</span></div>'+
+    '<div class="chip glass ok"><b>'+nf(cnt.ok)+'</b><span>کافی</span></div>';
+
+  var fl=[['all','همه'],['crit','بحرانی'],['warn','زمان سفارش'],['ok','کافی']];
+  $('#filters').innerHTML=fl.map(function(f){return '<button type="button" data-f="'+f[0]+'" aria-pressed="'+(filter===f[0])+'">'+f[1]+'</button>';}).join('');
+
+  var order={crit:0,warn:1,ok:2};
+  var list=items.filter(function(i){return filter==='all'||i.O===filter;}).sort(function(a,b){return order[a.O]-order[b.O]||a.code.localeCompare(b.code);});
+  $('#cards').innerHTML=list.length?list.map(cardHtml).join(''):'<div class="empty glass"><b>'+(items.length?'کالایی با این وضعیت نیست':'هنوز کالایی ثبت نشده')+'</b>'+(items.length?'':'با «کالای جدید» اولین قلم را اضافه کنید.')+'</div>';
+
+  // pending list
+  var pe=$('#pending');
+  if(ops.length){
+    pe.hidden=false;
+    pe.innerHTML='<h2>در انتظار ذخیره در درایو</h2><ul>'+ops.map(function(o){
+      return '<li><span>'+esc(describeOp(o))+(o.maybe?' <span class="pill warn">نتیجه نامشخص</span>':'')+'</span><button type="button" class="btn small danger" data-undo="'+o.id+'">حذف</button></li>';
+    }).join('')+'</ul>';
+  }else{pe.hidden=true;pe.innerHTML='';}
+
+  // form selects & labels
+  var sel=$('#tx-code'),cur=sel.value;
+  sel.innerHTML=items.map(function(i){return '<option value="'+esc(i.code)+'">'+esc(i.name)+' ('+esc(i.code)+')</option>';}).join('');
+  if(cur&&items.some(function(i){return i.code===cur;}))sel.value=cur;
+  $('#lbl-in').textContent=view.st.inLabel;$('#lbl-out').textContent=view.st.outLabel;
+  if(!$('#tx-date').value)$('#tx-date').value=localToday();
+  var act=document.activeElement;
+  if(act!==$('#s-window'))$('#s-window').value=view.st.window;
+  if(act!==$('#s-horizon'))$('#s-horizon').value=view.st.horizon;
+  txHint();
+
+  // history
+  var rowsH=view.tx.slice().map(function(t,i){return Object.assign({},t,{ord:i});}).sort(function(a,b){return (b.pending-a.pending)||(serial(b.date)-serial(a.date))||(b.ord-a.ord);}).slice(0,14);
+  $('#hist').innerHTML=rowsH.length?rowsH.map(function(t){
+    var isIn=t.type===view.st.inLabel;
+    return '<li><span class="pill '+(isIn?'in':'out')+'">'+esc(t.type)+'</span>'+
+      '<span class="n">'+esc(itemName(t.code))+' · <b class="num">'+nf(t.qty,2).replace(/٫00$/,'')+'</b> '+esc(itemUnit(t.code))+(t.pending?' <span class="pill pend">ذخیره‌نشده</span>':'')+'</span>'+
+      '<span class="d">'+esc(t.date)+'</span>'+(t.note?'<span class="note">'+esc(t.note)+'</span>':'')+'</li>';
+  }).join(''):'<li><span class="muted">هنوز تراکنشی ثبت نشده.</span></li>';
+}
+
+function txHint(){
+  var h=$('#tx-hint');if(!view){h.textContent='';return;}
+  var code=$('#tx-code').value,qty=num($('#tx-qty').value),isOut=$('#tx-out').checked;
+  var it=view.items.find(function(i){return i.code===code;});
+  h.className='hint';
+  if(!it){h.textContent='';return;}
+  if(isOut&&qty>0&&qty>it.I){h.className='hint bad';h.textContent='این خروج از موجودی فعلی ('+nf(it.I,1)+' '+it.unit+') بیشتر است و موجودی منفی می‌شود.';}
+  else h.textContent='موجودی فعلی: '+nf(it.I,1)+' '+it.unit;
+}
+
+/* ---------- interactions ---------- */
+$('#btn-pull').addEventListener('click',function(){banner(null);loadState=base?loadState:'loading';render();pull(false);});
+$('#btn-push').addEventListener('click',push);
+
+$('#filters').addEventListener('click',function(e){var b=e.target.closest('[data-f]');if(!b)return;filter=b.getAttribute('data-f');render();});
+
+$('#cards').addEventListener('click',function(e){
+  var b=e.target.closest('[data-act]');if(!b)return;
+  var code=b.closest('.card').getAttribute('data-code'),act=b.getAttribute('data-act');
+  if(act==='edit'){openItem('edit',code);return;}
+  $('#tx-code').value=code;$(act==='in'?'#tx-in':'#tx-out').checked=true;txHint();
+  scrollTo($('#txform-panel'));$('#tx-qty').focus();
+});
+
+function undo(e){var b=e.target.closest('[data-undo]');if(!b)return;drop([b.getAttribute('data-undo')]);render();}
+$('#pending').addEventListener('click',undo);
+
+['#tx-code','#tx-qty','#tx-in','#tx-out'].forEach(function(s){$(s).addEventListener('input',txHint);$(s).addEventListener('change',txHint);});
+
+$('#txform').addEventListener('submit',function(e){
+  e.preventDefault();if(!view)return;
+  var date=$('#tx-date').value,code=$('#tx-code').value,qty=num($('#tx-qty').value),isOut=$('#tx-out').checked;
+  var h=$('#tx-hint');
+  if(!(serial(date)>0)){h.className='hint bad';h.textContent='تاریخ را وارد کنید.';return;}
+  if(!code){h.className='hint bad';h.textContent='کالا را انتخاب کنید.';return;}
+  if(!(qty>0)){h.className='hint bad';h.textContent='مقدار باید عددی بزرگ‌تر از صفر باشد.';return;}
+  ops.push({id:uid(),k:'tx',date:date,code:code,type:isOut?view.st.outLabel:view.st.inLabel,qty:qty,note:$('#tx-note').value.trim()});
+  persist();$('#tx-qty').value='';$('#tx-note').value='';render();
+});
+
+$('#setform').addEventListener('submit',function(e){
+  e.preventDefault();if(!view)return;
+  var w=num($('#s-window').value),hz=num($('#s-horizon').value);
+  if(!(w>=1&&hz>=1&&w===Math.floor(w)&&hz===Math.floor(hz))){banner('err','بازه و افق باید عدد صحیح و حداقل ۱ باشند.');return;}
+  ops=ops.filter(function(o){return o.k!=='set';});
+  if(w!==base.settings.window||hz!==base.settings.horizon)ops.push({id:uid(),k:'set',window:w,horizon:hz});
+  persist();banner(null);render();
+});
+
+function openItem(mode,code){
+  editing={mode:mode,code:code};
+  var f={code:$('#f-code'),name:$('#f-name'),unit:$('#f-unit'),init:$('#f-init'),min:$('#f-min'),lead:$('#f-lead')};
+  var it=mode==='edit'?view.items.find(function(i){return i.code===code;}):null;
+  $('#item-title').textContent=mode==='edit'?'ویرایش '+(it?it.name:''):'کالای جدید';
+  f.code.value=it?it.code:'';f.code.readOnly=mode==='edit';
+  f.name.value=it?it.name:'';f.unit.value=it?it.unit:'';
+  f.init.value=it?it.init:'';f.min.value=it?it.min:'';f.lead.value=it?it.lead:'';
+  $('#item-err').hidden=true;$('#overlay').hidden=false;
+  (mode==='edit'?f.name:f.code).focus();
+}
+function closeItem(){$('#overlay').hidden=true;editing=null;}
+$('#btn-additem').addEventListener('click',function(){if(view)openItem('add');});
+$('#item-cancel').addEventListener('click',closeItem);
+$('#overlay').addEventListener('mousedown',function(e){if(e.target===this)closeItem();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('#overlay').hidden)closeItem();});
+
+$('#itemform').addEventListener('submit',function(e){
+  e.preventDefault();if(!editing||!view)return;
+  var err=$('#item-err');
+  var d={code:$('#f-code').value.trim(),name:$('#f-name').value.trim(),unit:$('#f-unit').value.trim(),init:num($('#f-init').value),min:num($('#f-min').value),lead:num($('#f-lead').value)};
+  var bad=null;
+  if(!d.code||/\s/.test(d.code))bad='کد کالا را بدون فاصله وارد کنید.';
+  else if(!d.name||!d.unit)bad='نام و واحد کالا را وارد کنید.';
+  else if(!(d.init>=0)||!(d.min>=0)||!(d.lead>=0))bad='موجودی اولیه، حداقل موجودی و زمان تأمین باید عدد باشند و منفی نباشند.';
+  else if(editing.mode==='add'&&view.items.some(function(i){return i.code===d.code;}))bad='این کد قبلاً استفاده شده است.';
+  else if(editing.mode==='add'&&base.items.length+ops.filter(function(o){return o.k==='item'&&o.mode==='add';}).length>=MAX_ITEM_ROW-1)bad='ردیف‌های آمادهٔ برگهٔ اقلام پر است.';
+  if(bad){err.textContent=bad;err.hidden=false;return;}
+  var pendAdd=ops.find(function(o){return o.k==='item'&&o.mode==='add'&&o.data.code===d.code;});
+  var pendEdit=ops.find(function(o){return o.k==='item'&&o.mode==='edit'&&o.data.code===d.code;});
+  if(editing.mode==='edit'&&pendAdd)pendAdd.data=d;
+  else if(editing.mode==='edit'&&pendEdit)pendEdit.data=d;
+  else ops.push({id:uid(),k:'item',mode:editing.mode,data:d});
+  persist();closeItem();render();
+});
+
+/* ---------- boot ---------- */
+restore();
+$('#tx-date').value=localToday();
+render();
+var useFn=window.claude&&typeof window.claude.use==='function'?window.claude.use('mcp'):Promise.resolve(null);
+useFn.then(function(m){
+  if(!m){loadState='nomcp';render();return;}
+  mcp=m;render();pull(false);
+}).catch(function(){loadState='nomcp';render();});
+})();
+</script>
+
+</body></html>
